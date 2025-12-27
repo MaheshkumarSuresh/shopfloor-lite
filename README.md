@@ -1,50 +1,189 @@
-# Welcome to your Expo app 👋
+# ShopFloor Lite — Cross-Platform Mobile Challenge
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A lightweight shop-floor management mobile application built using **Expo (React Native + TypeScript)**.  
+The app focuses on **offline-first workflows**, **role-based access**, and **operational visibility** for Operators and Supervisors.
 
-## Get started
+---
 
-1. Install dependencies
+## Tech Stack
 
-   ```bash
-   npm install
-   ```
+- Expo (React Native + TypeScript)
+- Expo Router
+- AsyncStorage (offline persistence)
+- Expo Crypto
+- NetInfo (network detection)
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## Setup & Run Instructions
 
-In the output, you'll find options to open the app in a
+### Prerequisites
+- Node.js (v18+ recommended)
+- npm or yarn
+- Expo CLI
+- Android Emulator or physical device with Expo Go
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+### Installation
 ```bash
-npm run reset-project
+git clone <YOUR_GITHUB_REPO_URL>
+cd shopfloor-lite
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Run the App
+```bash
+npx expo start
+```
 
-## Learn more
+- Press **a** to open on Android emulator  
+- Or scan the QR code using **Expo Go** on your phone
 
-To learn more about developing your project with Expo, look at the following resources:
+---
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Authentication & Roles (Mocked)
 
-## Join the community
+- Accepts any email for login
+- Generates and persists a mock JWT
+- User selects role on first login:
+  - Operator
+  - Supervisor
+- A `tenant_id` is injected at authentication and propagated into all data objects
 
-Join our community of developers creating universal apps.
+Authentication state persists across app restarts.
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+---
+
+## Machine Dashboard
+
+- Displays at least **3 machines** using seeded data
+- Shows machine status (`RUN`, `IDLE`, `OFF`)
+- Tapping a machine opens a **machine-specific action screen**
+
+---
+
+## Downtime Capture (Operator)
+
+**Flow**
+```
+Start Downtime → Select Reason (2-level tree) → End Downtime
+```
+
+- Downtime is machine-specific and tenant-scoped
+- Data is persisted offline using AsyncStorage
+- If offline, entries are queued locally
+- Auto-sync occurs when connectivity is restored
+
+---
+
+## Maintenance Checklist (Operator)
+
+- Each machine has a seeded maintenance checklist
+- Checklist items support:
+  - DUE
+  - DONE
+- Operator can mark items as complete with a text note
+- Checklist data:
+  - Persists offline
+  - Is machine-specific
+  - Survives app restarts
+  - Is sync-ready
+
+---
+
+## Alert Management (Supervisor)
+
+Alerts are generated from **long downtimes (>5 minutes)**.
+
+### Alert Lifecycle
+```
+CREATED → ACKNOWLEDGED → CLEARED
+```
+
+- Alerts are generated once and persisted locally
+- Supervisor can acknowledge and clear alerts
+- Tracks:
+  - Acknowledged by (email)
+  - Timestamps for each state
+- Works offline and persists across restarts
+
+---
+
+## Summary Reports — Current Shift KPIs
+
+### Shift Definition
+- Current shift is defined as the **last 8 hours (rolling window)**
+
+### KPIs Displayed
+- Total Downtimes  
+- Total Downtime Duration  
+- Average Downtime Duration  
+- Long Downtimes (>5 minutes)
+
+### KPI Rationale
+These KPIs were chosen because they provide the most actionable insights for a Shop Floor Manager:
+- **Frequency** of disruptions (Total Downtimes)
+- **Impact** on productivity (Total Duration)
+- **Severity** of issues (Average Duration)
+- **Critical events** requiring attention (Long Downtimes)
+
+KPIs are **derived dynamically** from downtime data rather than stored, ensuring consistency and offline safety.
+
+---
+
+## Offline & Sync Strategy
+
+- AsyncStorage is used as the local source of truth
+- All operational data (downtimes, alerts, checklists) is persisted locally
+- Network status is monitored using NetInfo
+- When connectivity is restored:
+  - Queued downtimes are synced
+  - Alerts are generated if conditions are met
+- This ensures uninterrupted operation in low-connectivity environments
+
+---
+
+## Testing Notes
+
+- Thresholds were temporarily reduced during development for faster testing
+- Final configuration uses:
+  - 5 minutes for long downtime alerts
+  - 8 hours for current shift KPIs
+
+---
+
+## Build / Live Artifact
+
+- **APK Download:**  
+         https://drive.google.com/file/d/1OY50l5N1o9oiYWTa00xLmFX_5FOngrXn/view?usp=sharing
+
+  Open this link on your Android devices to install the app:     
+      https://expo.dev/accounts/maheshkumarsuresh/projects/shopfloor-lite/builds/c155b042-300a-4754-9ff5-bf5b4db304c7
+
+---
+
+## 🎥 Video Demo (90 seconds)
+
+The demo walkthrough includes:
+- Offline downtime capture
+- Network restoration triggering sync
+- Supervisor alert acknowledgement and clearing
+
+   url: https://drive.google.com/file/d/1BXl8t214jXms1j7QPt4tbrSMHnOdBDfR/view?usp=sharing
+
+---
+
+## Known Limitations
+
+- Authentication is mocked (no backend integration)
+- Photo attachment for downtimes is optional and not implemented
+- Sync is simulated without a real backend API
+
+---
+
+## Conclusion
+
+This project demonstrates:
+- Offline-first mobile architecture
+- Role-based operational workflows
+- Thoughtful KPI selection and derivation
+- Clean, extensible design suitable for real-world shop-floor environments

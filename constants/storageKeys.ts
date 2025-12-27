@@ -1,0 +1,3 @@
+export const STORAGE_KEYS = {
+  DOWNTIME_QUEUE: "DOWNTIME_QUEUE",
+};
