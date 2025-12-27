@@ -161,7 +161,7 @@ KPIs are **derived dynamically** from downtime data rather than stored, ensuring
 
 ---
 
-## 🎥 Video Demo (90 seconds)
+## Video Demo (90 seconds)
 
 The demo walkthrough includes:
 - Offline downtime capture
